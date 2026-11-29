@@ -88,6 +88,10 @@ Run both tests after any change to `src/`.
 - RDWorks opens `.rld` files from the writer, and re-saving them in RDWorks changes nothing
   (6 test files).
 - **Generated `.rd` jobs:** tested against RDWorks' own export, but not yet run on the machine.
+- **Known issue, under investigation:** a generated `.rld`, opened in RDWorks 8.01.65 on a
+  laptop and sent to the machine, displayed correctly but **cut mirrored top-to-bottom**.
+  The `.rd` writer copies the Y direction of an export made with that same setup, so until
+  this is resolved, generated `.rd` jobs may cut mirrored too.
 - **Open questions** are at the end of `docs/FORMAT.md`. Batch 4 of samples is prepared and waiting.
 
 ## Credits

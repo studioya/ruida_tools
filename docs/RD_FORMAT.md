@@ -27,6 +27,11 @@ the head is when Start is pressed:
 
 There is no file checksum in an exported file.
 
+**Open issue:** the Y direction is copied from an export made on RDWorks 8.01.65 on a
+laptop. A job sent from that setup cut mirrored top-to-bottom, so the Y sign may depend on
+RDWorks' axis-mirror setting or on the machine. It needs confirming with a native RDWorks
+drawing of an asymmetric shape.
+
 ## Structure
 
 ```

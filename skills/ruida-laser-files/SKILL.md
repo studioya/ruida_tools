@@ -60,6 +60,9 @@ pip install --break-system-packages -r ruida_tools/requirements.txt
     displays them mirrored from the top-right machine origin.
   - `.rd` files start with `D8 12` (current position): the job runs relative to the head,
     and the **artwork's top-right corner = head position**. Tell the user to jog there before Start.
+- **Y mirroring (open issue).** A generated `.rld` sent from RDWorks 8.01.65 on Yarden's
+  laptop cut mirrored top-to-bottom, although it displayed correctly. Until this is resolved,
+  warn that `.rd` output may cut mirrored, and suggest a small asymmetric test ("F") on scrap first.
 - **Palette history.** An `.rld` template carries every palette slot's last-used settings.
   Without `NEUTRAL`, cells silently get through power 50 % or power 2 enabled.
 - **Power near the threshold.** Glass tubes don't fire below ~10 %. For thin material set
