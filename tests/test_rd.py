@@ -25,6 +25,7 @@ def p1_from_rld(rld_path):
 if __name__ == "__main__":
     ref = open(os.path.join(ROOT, "samples/rd/P1_cut_rdworks.rd"), "rb").read()
     out = p1_from_rld(os.path.join(ROOT, "samples/rd/P1_cut.rld"))
-    open(os.path.join(ROOT, "samples/rd/P1_cut_generated.rd"), "wb").write(out)
+    os.makedirs(os.path.join(ROOT, "tests", "out"), exist_ok=True)
+    open(os.path.join(ROOT, "tests", "out", "P1_cut_generated.rd"), "wb").write(out)
     ok = C.compare(out, ref, "generated", "RDWorks")
     print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

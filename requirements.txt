@@ -1,0 +1,8 @@
+# writers and parsers (src/, tools/) need only the standard library;
+# Pillow is needed for bitmaps (Bitmap.from_image)
+Pillow
+# examples/ (calibration generators, run sheets)
+ezdxf
+Hershey-Fonts
+reportlab
+cairosvg

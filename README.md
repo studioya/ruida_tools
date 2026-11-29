@@ -1,53 +1,103 @@
 # ruida_tools: RDWorks `.rld` projects and Ruida `.rd` jobs
 
-Tools for Ruida-controlled lasers, built by reverse-engineering their file formats. RDWorks is Ruida's free laser software. Its project format, `.rld`, has no public
-specification. This repo documents the format and includes a Python writer that
-generates `.rld` projects with layers already set: speed, power, cut/scan/dot,
-output, air, scan interval, bidirectional, seal, delays and through power.
-It writes vector paths (lines and Béziers) and bitmaps.
+Python tools for Ruida-controlled CO2 lasers, built by reverse-engineering two
+undocumented formats:
 
-- **Format spec:** [`docs/FORMAT.md`](docs/FORMAT.md)
-- **Writer:** [`src/rldwriter.py`](src/rldwriter.py): vector paths (lines, cubic Béziers) and bitmaps
-- **Parser:** [`tools/rld_parse.py`](tools/rld_parse.py): layers and all known object types (path, bitmap, group, text)
-- **Samples:** [`samples/`](samples/), saved from RDWorks V8.01.24, with the test checklist for each batch
-- **Claude skill:** [`skills/ruida-laser-files/SKILL.md`](skills/ruida-laser-files/SKILL.md): how to generate and check `.rld`/`.rd` files and calibration sets with this repo
-- **`.rd` job files:** [`src/rdwriter.py`](src/rdwriter.py) writes Ruida controller jobs (vector layers), spec in [`docs/RD_FORMAT.md`](docs/RD_FORMAT.md)
-- **Round-trip test:** `python3 tests/test_roundtrip.py` rebuilds every vector sample
-  and compares it byte-for-byte (only bytes RDWorks fills with leftover memory are masked)
+| Format | What it is | Read | Write |
+|---|---|---|---|
+| `.rld` | RDWorks project: layers + geometry, opened in RDWorks | all object types | vector paths and bitmaps, all main layer settings |
+| `.rd` | Controller job: runs from the machine's USB/memory | yes | vector cut layers (no scan/engrave yet) |
 
-## Method
+Developed for the Bezalel Academy modelling center's 150 W laser (Ruida controller,
+1300 × 900 mm bed, RDWorks V8.01.24). The other formats and machine sizes are untested.
 
-Controlled samples: save a baseline project from RDWorks, change one thing, Save As,
-then diff. Each finding in the spec is tagged *confirmed* (the writer reproduces it),
-*observed*, or *guess*.
+## Quick start
 
-## Use
+```bash
+pip install -r requirements.txt
+# paper / card calibration set: .rld + .rd + SVG + run sheet PDF
+python3 examples/make_paper_cal.py samples/batch1/t1.rld samples/batch2/b00_base_top_right_anchor.rld out/paper
+# wood / acrylic / cardboard / textile calibration set as .rld
+python3 examples/make_rld.py samples/batch1/t1.rld samples/batch2/b00_base_top_right_anchor.rld out/materials
+```
+
+The two `.rld` arguments are templates: an empty project and a one-rectangle project.
+They are from the lab's RDWorks; for another machine, save those two files from your
+own RDWorks and pass them instead.
+
+## Writing `.rld` (RDWorks project)
 
 ```python
-from rldwriter import Template, build
-tpl = Template("empty.rld", "one_rect.rld")      # both saved from YOUR RDWorks
-layers = [dict(palette=0, speed=20, min=55, max=65, mode="cut")]
-shapes = [(0, [(100, 100), (120, 100), (120, 110), (100, 110)], True)]   # mm, y up
-# bitmaps: layers.append(dict(bitmap=True, speed=300, min=10, max=20))
-#          shapes.append((1, Bitmap.from_image(pil_image, width_mm=40, center=(200, 150)), True))
+import sys; sys.path.insert(0, "src")
+from rldwriter import Template, build, Bitmap
+tpl = Template("empty.rld", "one_rect.rld")
+layers = [dict(palette=0, speed=20, min=55, max=65, mode="cut")]       # mode: cut / scan / dot
+shapes = [(0, [(100, 100), (120, 100), (120, 110), (100, 110)], True)]  # mm, y UP, closed
 open("out.rld", "wb").write(build(tpl, layers, shapes))
 ```
 
-The writer reuses your own empty project as its template, so the header and the
-256-color layer table come from your machine. Coordinates are in mm, with the origin
-at the bed's bottom-left and y up. RDWorks displays them from the top-right machine
-origin.
+- **Coordinates:** mm, origin at the bed's bottom-left, y up. RDWorks displays them from the
+  top-right machine origin.
+- **Layer settings:** see `OPTIONAL_FIELDS` and `NEUTRAL` in `src/rldwriter.py`. Fields a layer
+  doesn't set are reset to neutral values, so nothing is inherited from the template
+  machine's palette history.
+- **Bitmaps:** `layers.append(dict(bitmap=True, speed=300, min=10, max=20))`, then
+  `shapes.append((1, Bitmap.from_image(img, width_mm=40, center=(200, 150)), True))`.
+
+## Writing `.rd` (controller job)
+
+```python
+from rdwriter import Layer, build_rd
+layers = [Layer(speed=100, min=12, max=12)]
+paths  = [(0, [(0, 0), (20, 0), (20, 10), (0, 10)], True)]   # mm, y DOWN
+open("job.rd", "wb").write(build_rd(layers, paths))
+```
+
+The job runs relative to the laser head: the artwork's **top-right corner is where the
+head is** when Start is pressed, the same as RDWorks' "current position" export. Layers run
+in list order.
+
+## Reading and checking
+
+| Command | Does |
+|---|---|
+| `python3 tools/rld_parse.py -v file.rld` | Layers and objects of an `.rld` (a healthy file ends with `trailer 48`) |
+| `python3 tools/rd_dump.py job.rd` | Every command of an `.rd`, annotated |
+| `python3 tools/rd_compare.py a.rd b.rd` | Compares two jobs by layer settings and cut geometry |
+| `python3 tests/test_roundtrip.py` | Parses all samples; rebuilds 44 of them and checks against RDWorks' bytes; RDWorks re-save check; 15 layer-field checks |
+| `python3 tests/test_rd.py` | Generated `.rd` against RDWorks' own export |
+
+Run both tests after any change to `src/`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `docs/FORMAT.md` | `.rld` specification, with each finding tagged confirmed / observed / guess |
+| `docs/RD_FORMAT.md` | `.rd` specification |
+| `docs/img/` | RDWorks dialog screenshots used to name fields |
+| `src/` | `rldwriter.py`, `rdwriter.py` |
+| `tools/` | Parsers, dump, compare, hex diff |
+| `examples/` | Calibration generators: `make_calibration.py` (geometry, SVG/DXF), `make_rld.py`, `make_paper_cal.py` |
+| `samples/` | RDWorks-saved samples by batch, with checklists and status ([index](samples/README.md)) |
+| `test_inputs/` | DXF/PNG files with known geometry, imported into RDWorks for samples |
+| `skills/ruida-laser-files/` | Claude skill: how to use this repo to make and check laser files |
 
 ## Status
 
-- RDWorks V8.01.24 opens files from the writer, and re-saving them changes nothing
-  (6 test files, including curves, open paths, 4 layers and 200 shapes).
-- All 66 samples parse completely. The writer rebuilds 44 of them byte-for-byte, apart
-  from bytes RDWorks fills with leftover memory.
-- Groups and text are parsed but not written. Text can be written as outlines.
-- Open questions are listed at the end of the spec.
+- RDWorks opens `.rld` files from the writer, and re-saving them in RDWorks changes nothing
+  (6 test files).
+- **Generated `.rd` jobs:** tested against RDWorks' own export, but not yet run on the machine.
+- **Open questions** are at the end of `docs/FORMAT.md`. Batch 4 of samples is prepared and waiting.
+
+## Credits
+
+The `.rd` command names and number encodings follow MeerK40t's
+[`meerk40t/ruida/rdjob.py`](https://github.com/meerk40t/meerk40t/blob/main/meerk40t/ruida/rdjob.py)
+(MIT licence, © 2021 meerk40t). The `.rld` format was decoded here from controlled
+samples.
 
 ## Note on samples
 
-An empty `.rld` contains the saving machine's full layer table: every palette color
-with its last-used speed and power settings.
+An `.rld` file carries the saving machine's whole layer table: every palette color with
+its last-used speed and power settings. The samples here include the lab's.

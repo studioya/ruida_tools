@@ -13,7 +13,8 @@ Coordinates: confirmed from batch-2 samples — x right, y up, origin bottom-lef
 of the bed; RDWorks shows them mirrored from the top-right machine origin.
 """
 import csv, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "src")]
 import make_calibration as mc
 from rldwriter import Template, build
 

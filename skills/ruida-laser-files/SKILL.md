@@ -15,8 +15,7 @@ All code, the format specs and the reference samples are in the public repo
 
 ```bash
 git clone --depth 1 https://github.com/studioya/ruida_tools
-pip install --break-system-packages ezdxf Hershey-Fonts reportlab cairosvg pymupdf
-cp ruida_tools/src/*.py ruida_tools/examples/     # examples import from their own folder
+pip install --break-system-packages -r ruida_tools/requirements.txt
 ```
 
 | File | Purpose |
@@ -30,6 +29,7 @@ cp ruida_tools/src/*.py ruida_tools/examples/     # examples import from their o
 | `examples/make_paper_cal.py` | Paper/card set: cut, score/fold, engrave; `.rld` + `.rd` + run sheet |
 | `samples/batch1/t1.rld` (empty project) + `samples/batch2/b00_*.rld` (one rectangle) | Templates from the lab's own RDWorks, passed to `Template(empty, one_rect)` |
 | `tests/test_roundtrip.py`, `tests/test_rd.py` | Must pass after any change to the writers |
+| `samples/README.md` | Index of sample batches and their status (what's decoded, what's waiting) |
 
 ## Workflow
 
@@ -41,6 +41,7 @@ cp ruida_tools/src/*.py ruida_tools/examples/     # examples import from their o
    `make_paper_cal.py` and change the ranges.
 3. **Verify before delivering. Every time:**
    - `python3 tools/rld_parse.py out/*.rld`: every file must end with `trailer 48`.
+     Generate into `out/` (git-ignored), never into `samples/`.
    - Check the layers carry no inherited history. Through power, power 2, delays and sew
      comp are reset by `rldwriter.NEUTRAL` (the default `neutral=True`); never pass
      `neutral=False` except in tests.
@@ -105,7 +106,8 @@ Use controlled samples:
 - Checklists live in `samples/batchN/CHECKLIST.md`.
 - A finding is *confirmed* only when the writer reproduces RDWorks' bytes, or RDWorks
   re-saves a generated file unchanged.
-- Record findings in the spec with their source sample, and commit to `ruida_tools`.
+- Record findings in the spec with their source sample, update `samples/README.md` and the
+  README status, and commit to `ruida_tools`.
 
 Open items (see the spec): `.rd` scan layers, "Other layer parameters", bitmap
 processing settings, the 188-byte path trailer, text/group writing.

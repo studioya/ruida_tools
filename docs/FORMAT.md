@@ -18,10 +18,14 @@ Confidence tags:
 | Bitmaps (8-bit gray, 1-bit) | confirmed |
 | Groups, text | observed: parsed fully, not written |
 | RDWorks accepts writer output | **confirmed**: 6 generated files opened and re-saved byte-identical (batch 3) |
+| Layer fields set by the writer | **confirmed** for 15 fields against RDWorks' own dialog edits (`field_tests`) |
 
-All 66 samples parse completely. 44 rebuild from their parsed contents: 33 byte-for-byte,
-11 differing only in bytes RDWorks fills with leftover memory, or in the last bit of a float.
-Run `python3 tests/test_roundtrip.py`.
+All 69 `.rld` files in `samples/` parse completely. 44 rebuild from their parsed contents:
+33 byte-for-byte, 11 differing only in bytes RDWorks fills with leftover memory, or in the
+last bit of a float. Run `python3 tests/test_roundtrip.py`.
+
+The Ruida `.rd` job format, which RDWorks exports for the controller, is documented
+separately in [`RD_FORMAT.md`](RD_FORMAT.md).
 
 ## General
 
@@ -243,3 +247,5 @@ A flag byte before the font name is `01` when the SHX font is selected (b33). [o
 3. Bitmap processing settings: brightness, contrast, dither, output resolution.
 4. The 188-byte path trailer and the region between the layer table and `N`.
 5. Writing text objects. Text written as outlines already works.
+6. Batch 4 (other layer parameters, bitmap processing, bitmap on a non-black layer, per-object
+   cut options) is prepared in `samples/batch4/` and waiting for samples.

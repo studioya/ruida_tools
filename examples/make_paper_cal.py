@@ -15,7 +15,7 @@ settings CSV and a PDF run sheet with boxes for results.
 """
 import csv, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "src")]
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "src")]      # writers live in src/
 import make_calibration as mc
 import rldwriter as W
 

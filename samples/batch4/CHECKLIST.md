@@ -1,5 +1,8 @@
 # Batch 4 — test files to save from RDWorks
 
+> **Status: prepared, waiting for samples.** Nothing from this batch has been returned yet.
+> Note: `g07`/`g08` predate `rldwriter.NEUTRAL`; regenerate before using.
+
 Same rule as before: start from the named baseline, make **one** change, Save As.
 Use the odd values given; they're easy to find in the file.
 
