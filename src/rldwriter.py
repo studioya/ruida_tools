@@ -102,7 +102,15 @@ def _layer_patch(buf, o, L):
                 buf[o + off] = 1 if L[key] else 0
 
 
-def build(tpl, layers, shapes):
+# Values written for optional fields a layer doesn't set (neutral=True). Without
+# this, a layer inherits whatever that palette slot last held on the machine that
+# saved the template, e.g. through power 50 % or power 2 enabled.
+NEUTRAL = dict(power2_on=False, speed_default=False, power_default=False, seal=0.06,
+               close_delay=0.0, open_delay=0.0, sew_comp=False, through_mode=True,
+               through_power1=0.0)
+
+
+def build(tpl, layers, shapes, neutral=True):
     """Layer membership is by color: each shape carries its layer's COLORREF.
     layers: dicts {palette, speed, min, max, mode, [output, air, bidir, interval]}
     in layer-list (= run) order.
@@ -114,11 +122,11 @@ def build(tpl, layers, shapes):
     for L in layers:
         if L.get("bitmap"):
             o = tpl.table + BITMAP_SLOT * REC
-            _layer_patch(buf, o, dict(L, mode=L.get("mode", "scan")))
+            _layer_patch(buf, o, dict(NEUTRAL if neutral else {}, **dict(L, mode=L.get("mode", "scan"))))
             groups.append(b"\x01\x00\x01\x00" + bytes(buf[o:o + BITMAP_BLOCK - 4]))
         else:
             o = tpl.table + L["palette"] * REC
-            _layer_patch(buf, o, L)
+            _layer_patch(buf, o, dict(NEUTRAL if neutral else {}, **L))
             groups.append(b"\0\0\0\0" + bytes(buf[o:o + GROUP - 4]))
         colors.append(bytes(buf[o:o + 4]))
     out = buf

@@ -49,7 +49,7 @@ def rebuild(b, tpl):
             shapes.append((bpos, W.Bitmap(ob["bmp"], ob["center"]), True))
         else:
             shapes.append((vpos[ob["color"]], ob["segs"], bool(ob["closed"])))
-    return W.build(t, Ls, shapes)
+    return W.build(t, Ls, shapes, neutral=False)
 
 
 def close_enough(a, b):
@@ -100,7 +100,7 @@ def field_tests():
                       else glob.glob(S("batch3", "saved", name + "_*.rld"))[0], "rb").read()
         L = dict(palette=0, speed=100, min=15, max=20, mode="cut")
         L.update(change)
-        out = W.build(t, [L], [(0, objs[0]["segs"], True)])
+        out = W.build(t, [L], [(0, objs[0]["segs"], True)], neutral=False)
         exact = out == target
         ok = exact or (len(out) == len(target) and _floats_within_ulp(out, target))
         fails += not ok
