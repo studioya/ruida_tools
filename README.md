@@ -10,6 +10,8 @@ It writes vector paths (lines and Béziers) and bitmaps.
 - **Writer:** [`src/rldwriter.py`](src/rldwriter.py): vector paths (lines, cubic Béziers) and bitmaps
 - **Parser:** [`tools/rld_parse.py`](tools/rld_parse.py): layers and all known object types (path, bitmap, group, text)
 - **Samples:** [`samples/`](samples/), saved from RDWorks V8.01.24, with the test checklist for each batch
+- **Claude skill:** [`skills/ruida-laser-files/SKILL.md`](skills/ruida-laser-files/SKILL.md): how to generate and check `.rld`/`.rd` files and calibration sets with this repo
+- **`.rd` job files:** [`src/rdwriter.py`](src/rdwriter.py) writes Ruida controller jobs (vector layers), spec in [`docs/RD_FORMAT.md`](docs/RD_FORMAT.md)
 - **Round-trip test:** `python3 tests/test_roundtrip.py` rebuilds every vector sample
   and compares it byte-for-byte (only bytes RDWorks fills with leftover memory are masked)
 
