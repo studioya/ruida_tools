@@ -11,12 +11,12 @@ to run on the Ruida, an RDWorks project with layers pre-set, or to read or fix a
 `.rld`/`.rd` file.
 
 All code, the format specs and the reference samples are in the public repo
-**github.com/studioya/rld_generator**. Never rewrite the encoders from memory; clone it:
+**github.com/studioya/ruida_tools**. Never rewrite the encoders from memory; clone it:
 
 ```bash
-git clone --depth 1 https://github.com/studioya/rld_generator
+git clone --depth 1 https://github.com/studioya/ruida_tools
 pip install --break-system-packages ezdxf Hershey-Fonts reportlab cairosvg pymupdf
-cp rld_generator/src/*.py rld_generator/examples/     # examples import from their own folder
+cp ruida_tools/src/*.py ruida_tools/examples/     # examples import from their own folder
 ```
 
 | File | Purpose |
@@ -105,7 +105,7 @@ Use controlled samples:
 - Checklists live in `samples/batchN/CHECKLIST.md`.
 - A finding is *confirmed* only when the writer reproduces RDWorks' bytes, or RDWorks
   re-saves a generated file unchanged.
-- Record findings in the spec with their source sample, and commit to `rld_generator`.
+- Record findings in the spec with their source sample, and commit to `ruida_tools`.
 
 Open items (see the spec): `.rd` scan layers, "Other layer parameters", bitmap
 processing settings, the 188-byte path trailer, text/group writing.

@@ -1,6 +1,6 @@
-# rld_generator: create RDWorks `.rld` files
+# ruida_tools: RDWorks `.rld` projects and Ruida `.rd` jobs
 
-Reverse-engineering of RDWorks project files. RDWorks is Ruida's free laser software. Its project format, `.rld`, has no public
+Tools for Ruida-controlled lasers, built by reverse-engineering their file formats. RDWorks is Ruida's free laser software. Its project format, `.rld`, has no public
 specification. This repo documents the format and includes a Python writer that
 generates `.rld` projects with layers already set: speed, power, cut/scan/dot,
 output, air, scan interval, bidirectional, seal, delays and through power.
